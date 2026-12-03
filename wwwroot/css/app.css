@@ -1,0 +1,67 @@
+:root {
+    color-scheme: dark;
+    font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    background: #101210;
+    color: #f0f0eb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+    min-width: 320px;
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    background: #101210;
+}
+
+button {
+    font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #d5ef71;
+    outline-offset: 3px;
+}
+
+.loading-message {
+    display: grid;
+    min-height: 100vh;
+    margin: 0;
+    place-items: center;
+    color: #b7bab1;
+    font-size: 1rem;
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    inset: auto 1rem 1rem;
+    z-index: 1000;
+    padding: 1rem 3rem 1rem 1rem;
+    border: 1px solid #5b3939;
+    border-radius: 0.5rem;
+    background: #291d1d;
+    color: #f0f0eb;
+}
+
+#blazor-error-ui .reload {
+    margin-left: 0.5rem;
+    color: #d5ef71;
+}
+
+#blazor-error-ui .dismiss {
+    position: absolute;
+    top: 0.7rem;
+    right: 1rem;
+    cursor: pointer;
+}

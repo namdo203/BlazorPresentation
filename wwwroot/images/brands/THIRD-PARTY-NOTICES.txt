@@ -1,0 +1,64 @@
+Logo assets from Simple Icons:
+- blazor.svg
+- webassembly.svg
+- react.svg
+- angular.svg
+- vue.svg
+- svelte.svg
+- dotnet.svg
+
+Source: https://github.com/simple-icons/simple-icons/tree/develop/icons
+License: CC0 1.0 Universal (https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md)
+
+Logo assets from Devicon:
+- visual-studio.svg
+- visual-studio-code.svg
+
+Source: https://github.com/devicons/devicon/tree/master/icons
+License: MIT
+
+The MIT License (MIT)
+
+Copyright (c) 2015 konpa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to
+do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+All product names and logos remain trademarks of their respective owners.
+
+Illustration images from Microsoft ASP.NET Core documentation:
+- blazor-webassembly.png:
+  https://github.com/dotnet/AspNetCore.Docs/blob/live/aspnetcore/blazor/hosting-models/_static/blazor-webassembly.png
+- blazor-pwa-browser.png:
+  https://github.com/dotnet/AspNetCore.Docs/blob/live/aspnetcore/blazor/progressive-web-app/index/_static/image3.png
+- blazor-movie-filter.png:
+  https://github.com/dotnet/AspNetCore.Docs/blob/live/aspnetcore/blazor/tutorials/movie-database-app/part-6/_static/form-filter.png
+- blazor-movie-filter-result.png:
+  https://github.com/dotnet/AspNetCore.Docs/blob/live/aspnetcore/blazor/tutorials/movie-database-app/part-6/_static/form-filter-result.png
+
+Source: https://github.com/dotnet/AspNetCore.Docs
+Documentation content license: Creative Commons Attribution 4.0 International
+(CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+Illustration image from Microsoft Visual Studio Code documentation:
+- vscode-csharp-sdk.png
+
+Source page: https://code.visualstudio.com/docs/csharp/get-started
+Image: https://code.visualstudio.com/assets/docs/csharp/get-started/InstallSDK.png
+Documentation content license: Creative Commons Attribution 3.0 United States
+(CC BY 3.0 US): https://creativecommons.org/licenses/by/3.0/us/

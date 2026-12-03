@@ -1,0 +1,629 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+
+<div class="presentation-shell @(IsPresenterMode ? "presenter-mode" : "display-mode")">
+    <aside class="sidebar" aria-label="Navigation de la présentation">
+        <a class="brand" href="/" aria-label="Accueil de la présentation">
+            <span class="brand-mark" aria-hidden="true">DO</span>
+            <span class="brand-label">Thanh-nam</span>
+        </a>
+
+        <div class="presentation-heading">
+            <span class="eyebrow">IHM</span>
+            <p class="presentation-title">Blazor<br />WebAssembly</p>
+            <p class="presentation-subtitle">C# et .NET 10</p>
+        </div>
+
+        <nav class="chapter-navigation" aria-label="Chapitres">
+            <span class="navigation-label">SOMMAIRE</span>
+            @for (var index = 0; index < Chapters.Length; index++)
+            {
+                var chapterIndex = index;
+                var chapter = Chapters[index];
+                <button class="chapter-link @(chapterIndex == CurrentSection.ChapterIndex ? "active" : null)"
+                        aria-current="@(chapterIndex == CurrentSection.ChapterIndex ? "step" : null)"
+                        @onclick="() => SelectChapter(chapterIndex)"
+                        disabled="@(!IsPresenterMode)">
+                    <span class="chapter-number">@((chapterIndex + 1).ToString("00"))</span>
+                    <span class="chapter-name">@chapter.Title</span>
+                    @if (chapterIndex == CurrentSection.ChapterIndex)
+                    {
+                        <span class="active-indicator" aria-hidden="true"></span>
+                    }
+                </button>
+            }
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>PRÉSENTATION INTERACTIVE</span>
+        </div>
+    </aside>
+
+    <main class="stage">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <span>PRÉSENTATION</span>
+                <span class="breadcrumb-divider" aria-hidden="true">/</span>
+                <span>@CurrentChapter.Title</span>
+            </div>
+            <div class="topbar-controls">
+                <span class="keyboard-hint"><kbd>←</kbd><kbd>→</kbd> POUR NAVIGUER</span>
+                <span class="mode-badge">@(IsPresenterMode ? "PRESENTER MODE" : "DISPLAY MODE")</span>
+                <a class="mode-switch" href="@(IsPresenterMode ? "?mode=display" : "?mode=presenter")">
+                    @(IsPresenterMode ? "DISPLAY MODE" : "PRESENTER MODE")
+                </a>
+                <button class="fullscreen-button" @onclick="ToggleFullscreen" aria-label="Basculer en plein écran">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M7.25 3.75h-3.5v3.5m9-3.5h3.5v3.5m-12.5 5.5v3.5h3.5m9-3.5v3.5h-3.5" />
+                    </svg>
+                    <span>Plein écran</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="slide">
+            <section class="slide-heading" aria-labelledby="section-title">
+                <div class="section-kicker">
+                    <span class="section-number">@((CurrentIndex + 1).ToString("00"))</span>
+                    <span class="section-rule" aria-hidden="true"></span>
+                    <span>PARTIE @((CurrentSection.ChapterIndex + 1).ToString("00")) · SECTION @((CurrentIndex + 1).ToString("00"))</span>
+                </div>
+                <h1 id="section-title">@CurrentSection.Title</h1>
+                <p class="chapter-intro">@CurrentSection.Introduction</p>
+            </section>
+
+            <section class="content-panel" aria-label="Contenu de la section">
+                <div class="panel-topline">
+                    <span class="panel-label">@CurrentSection.Title</span>
+                    <span class="placeholder-label"><span></span> BLAZOR WEBASSEMBLY</span>
+                </div>
+                <div class="panel-body">
+                    @switch (CurrentIndex)
+                    {
+                        case 0:
+                            <div class="content-grid">
+                                <article class="info-card">
+                                    <div class="brand-card-heading">
+                                        <img class="brand-logo" src="images/brands/blazor.svg" alt="Logo de Blazor" />
+                                        <h2>Blazor, c’est quoi ?</h2>
+                                    </div>
+                                    <p>Blazor est un framework de Microsoft pour créer des interfaces web avec .NET. On construit l’écran avec des composants réutilisables.</p>
+                                </article>
+                                <article class="info-card">
+                                    <div class="brand-card-heading">
+                                        <img class="brand-logo" src="images/brands/webassembly.svg" alt="Logo de WebAssembly" />
+                                        <h2>Et WebAssembly ?</h2>
+                                    </div>
+                                    <p>Blazor WebAssembly fait tourner le code .NET dans le navigateur, grâce à un runtime .NET compilé pour WebAssembly.</p>
+                                </article>
+                                <article class="info-card wide-card">
+                                    <div class="illustrated-card">
+                                        <div class="illustrated-copy">
+                                            <h2>Son objectif</h2>
+                                            <p>Créer des applications web interactives avec C# et les outils .NET. Par exemple, un clic peut mettre à jour une partie de la page sans tout recharger.</p>
+                                            <p class="example-line"><strong>À retenir :</strong> le navigateur exécute l’interface; un serveur reste possible pour les données.</p>
+                                            <div class="visual-diagram concept-diagram" role="img" aria-label="Les composants Razor s’appuient sur C# et .NET, exécutés avec WebAssembly dans le navigateur.">
+                                                <span class="visual-node">Composants Razor</span>
+                                                <span class="visual-arrow" aria-hidden="true">→</span>
+                                                <span class="visual-node accent-node">C# + .NET</span>
+                                                <span class="visual-arrow" aria-hidden="true">→</span>
+                                                <span class="visual-node">WebAssembly<br />dans le navigateur</span>
+                                            </div>
+                                        </div>
+                                        <figure class="slide-illustration">
+                                            <img src="images/illustrations/blazor-webassembly.png" alt="Schéma Blazor WebAssembly : les composants Razor et .NET s’exécutent dans le navigateur et interagissent avec le DOM." />
+                                            <figcaption>Blazor et WebAssembly dans le navigateur · Microsoft Learn</figcaption>
+                                        </figure>
+                                    </div>
+                                </article>
+                            </div>
+                            break;
+                        case 1:
+                            <div class="content-grid">
+                                <article class="info-card">
+                                    <h2>Application web</h2>
+                                    <p>Les composants s’affichent dans le navigateur. C’est la cible directe de Blazor WebAssembly.</p>
+                                </article>
+                                <article class="info-card">
+                                    <h2>PWA</h2>
+                                    <p>Une Progressive Web App peut s’installer depuis le navigateur et, si elle est préparée pour cela, fonctionner hors ligne.</p>
+                                    <figure class="slide-illustration">
+                                        <img src="images/illustrations/blazor-pwa-browser.png" alt="Capture d’écran d’une application Blazor PWA installée, avec sa navigation et son contenu dans une fenêtre." />
+                                        <figcaption>Exemple réel d’application Blazor PWA · Microsoft Learn</figcaption>
+                                    </figure>
+                                </article>
+                                <article class="info-card wide-card">
+                                    <h2>Application mobile hybride</h2>
+                                    <p>.NET MAUI Blazor Hybrid affiche des composants Blazor dans une WebView, une fenêtre web intégrée à une application native.</p>
+                                    <p class="example-line"><strong>Différence :</strong> WebAssembly vise le navigateur. Une application Hybrid est une application mobile native qui réutilise l’interface web; ce n’est pas une application Blazor WebAssembly installée sur le téléphone.</p>
+                                    <div class="visual-diagram hosting-diagram" role="img" aria-label="Blazor WebAssembly s’exécute dans le navigateur, une PWA ajoute l’installation, et Blazor Hybrid utilise une WebView dans une application native.">
+                                        <span class="visual-node"><strong>WebAssembly</strong><span>Navigateur</span></span>
+                                        <span class="visual-node accent-node"><strong>PWA</strong><span>Navigateur + installation</span></span>
+                                        <span class="visual-node"><strong>Hybrid</strong><span>Application native + WebView</span></span>
+                                    </div>
+                                </article>
+                            </div>
+                            break;
+                        case 2:
+                            <div class="content-grid">
+                                <article class="info-card">
+                                    <div class="brand-card-heading">
+                                        <img class="brand-logo" src="images/brands/react.svg" alt="Logo de React" />
+                                        <h2>React</h2>
+                                    </div>
+                                    <p>Une bibliothèque JavaScript très utilisée pour composer des interfaces. Son écosystème est vaste.</p>
+                                </article>
+                                <article class="info-card">
+                                    <div class="brand-card-heading">
+                                        <img class="brand-logo" src="images/brands/angular.svg" alt="Logo d’Angular" />
+                                        <h2>Angular</h2>
+                                    </div>
+                                    <p>Un framework complet, souvent choisi pour des applications structurées et de grandes équipes.</p>
+                                </article>
+                                <article class="info-card">
+                                    <div class="brand-card-heading">
+                                        <img class="brand-logo" src="images/brands/vue.svg" alt="Logo de Vue.js" />
+                                        <h2>Vue.js</h2>
+                                    </div>
+                                    <p>Un framework progressif, apprécié pour son approche graduelle et ses composants lisibles.</p>
+                                </article>
+                                <article class="info-card">
+                                    <div class="brand-card-heading">
+                                        <img class="brand-logo" src="images/brands/svelte.svg" alt="Logo de Svelte" />
+                                        <h2>Svelte</h2>
+                                    </div>
+                                    <p>Il transforme les composants en JavaScript lors de la compilation, avec peu de code à exécuter dans le navigateur.</p>
+                                </article>
+                                <article class="info-card wide-card">
+                                    <p><strong>Blazor se distingue :</strong> il s’appuie sur C# et .NET. Les autres s’appuient surtout sur JavaScript ou TypeScript. Le choix dépend de l’équipe, du projet et de ses contraintes.</p>
+                                    <div class="visual-diagram technology-diagram" role="img" aria-label="Blazor utilise C# et .NET; React, Angular, Vue.js et Svelte utilisent surtout JavaScript ou TypeScript.">
+                                        <span class="visual-node accent-node"><strong>Blazor</strong><span>C# · .NET</span></span>
+                                        <span class="visual-vs" aria-hidden="true">VS</span>
+                                        <span class="visual-node"><strong>React · Angular<br />Vue.js · Svelte</strong><span>JavaScript · TypeScript</span></span>
+                                    </div>
+                                </article>
+                            </div>
+                            break;
+                        case 3:
+                            <div class="content-grid">
+                                <article class="info-card">
+                                    <h2>Microsoft et .NET</h2>
+                                    <p>Microsoft développe Blazor et .NET, qui fournissent le runtime, les outils et les bibliothèques de base.</p>
+                                </article>
+                                <article class="info-card">
+                                    <h2>Un écosystème ouvert</h2>
+                                    <p>React, Angular, Vue.js et Svelte sont portés par de grandes communautés et des entreprises variées.</p>
+                                </article>
+                                <article class="info-card wide-card">
+                                    <p>Chaque écosystème propose des bibliothèques, de la documentation et des emplois. Pour un premier projet, regardez aussi les compétences déjà présentes dans l’équipe.</p>
+                                    <div class="ecosystem-diagram" role="img" aria-label="Microsoft développe .NET et Blazor; d’autres entreprises et communautés portent React, Angular, Vue.js et Svelte.">
+                                        <div class="ecosystem-lane">
+                                            <span>Microsoft</span>
+                                            <span class="visual-arrow" aria-hidden="true">→</span>
+                                            <strong>.NET · Blazor</strong>
+                                        </div>
+                                        <div class="ecosystem-lane">
+                                            <span>Communautés et entreprises</span>
+                                            <span class="visual-arrow" aria-hidden="true">→</span>
+                                            <strong>React · Angular · Vue.js · Svelte</strong>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                            break;
+                        case 4:
+                            <div class="content-grid">
+                                <article class="info-card">
+                                    <div class="brand-card-heading">
+                                        <div class="brand-logo-pair">
+                                            <img class="brand-logo" src="images/brands/visual-studio.svg" alt="Logo de Visual Studio" />
+                                            <img class="brand-logo" src="images/brands/visual-studio-code.svg" alt="Logo de Visual Studio Code" />
+                                        </div>
+                                        <h2>Visual Studio ou VS Code</h2>
+                                    </div>
+                                    <p>Visual Studio est un environnement complet. Visual Studio Code est plus léger et se complète avec des extensions C#.</p>
+                                </article>
+                                <article class="info-card">
+                                    <div class="brand-card-heading">
+                                        <img class="brand-logo" src="images/brands/dotnet.svg" alt="Logo .NET" />
+                                        <h2>.NET SDK</h2>
+                                    </div>
+                                    <p>Le SDK fournit les commandes pour créer, compiler et lancer un projet .NET.</p>
+                                </article>
+                                <article class="info-card">
+                                    <h2>NuGet</h2>
+                                    <p>NuGet est le gestionnaire de packages .NET. Un package apporte, par exemple, une bibliothèque prête à utiliser.</p>
+                                </article>
+                                <article class="info-card">
+                                    <h2>Navigateur</h2>
+                                    <p>Les outils de développement du navigateur aident à examiner la page, les erreurs, le réseau et les performances.</p>
+                                </article>
+                                <article class="info-card wide-card">
+                                    <div class="illustrated-card tool-feature">
+                                        <p><strong>Pour commencer :</strong> installer le SDK .NET, ouvrir le projet dans un éditeur, puis lancer l’application et l’inspecter dans le navigateur.</p>
+                                        <figure class="slide-illustration">
+                                            <img src="images/illustrations/vscode-csharp-sdk.png" alt="Capture d’écran de Visual Studio Code montrant l’installation du SDK .NET avec le kit de développement C#." />
+                                            <figcaption>Configuration du SDK .NET dans VS Code · Microsoft</figcaption>
+                                        </figure>
+                                    </div>
+                                </article>
+                            </div>
+                            break;
+                        case 5:
+                            <div class="content-grid">
+                                <article class="info-card">
+                                    <h2>C#</h2>
+                                    <p>C# est un langage de programmation. Il sert à écrire la logique de l’application, comme passer à la section suivante.</p>
+                                </article>
+                                <article class="info-card">
+                                    <h2>.NET</h2>
+                                    <p>.NET est une plateforme qui fournit un runtime et des bibliothèques pour exécuter les programmes C#.</p>
+                                </article>
+                                <article class="info-card wide-card">
+                                    <h2>Le lien avec Blazor</h2>
+                                    <p>On écrit les composants Blazor en C#. Ils utilisent .NET. Ici, le projet cible .NET 10 : c’est la version de .NET choisie pour compiler et exécuter cette application.</p>
+                                    <p class="example-line"><strong>En bref :</strong> C# est le langage, .NET est la plateforme, Blazor est le framework d’interface web.</p>
+                                    <div class="visual-diagram language-diagram" role="img" aria-label="C# est le langage des composants Blazor, et .NET 10 est la plateforme qui les exécute.">
+                                        <span class="visual-node"><strong>C#</strong><span>Langage</span></span>
+                                        <span class="visual-arrow" aria-hidden="true">→</span>
+                                        <span class="visual-node accent-node"><strong>Blazor</strong><span>Composants Razor</span></span>
+                                        <span class="visual-arrow" aria-hidden="true">→</span>
+                                        <span class="visual-node"><strong>.NET 10</strong><span>Plateforme</span></span>
+                                    </div>
+                                </article>
+                            </div>
+                            break;
+                        case 6:
+                            <div class="content-grid">
+                                <article class="info-card">
+                                    <h2>Composants et Razor</h2>
+                                    <p>Un composant est une partie d’interface réutilisable. Razor mélange du HTML et du C# dans un fichier, souvent avec l’extension .razor.</p>
+                                </article>
+                                <article class="info-card">
+                                    <h2>Valeurs et événements</h2>
+                                    <p>Le Data Binding relie une valeur à l’affichage. L’Event Handling exécute une action, par exemple après un clic.</p>
+                                </article>
+                                <article class="info-card">
+                                    <h2>Routes et paramètres</h2>
+                                    <p>Le Routing associe une adresse à une page. Les Parameters transmettent des valeurs à un composant enfant.</p>
+                                </article>
+                                <article class="info-card wide-card">
+                                    <h2>Exemple Razor</h2>
+                                    <pre class="code-sample"><code>&lt;input @@bind="nom" /&gt;
+&lt;p&gt;Bonjour, @@nom&lt;/p&gt;
+
+@@code {
+    private string nom = "Namdo";
+}</code></pre>
+                                    <p>Quand on modifie le champ, le texte suit la nouvelle valeur de <code>nom</code>.</p>
+                                </article>
+                            </div>
+                            break;
+                        case 7:
+                            <div class="architecture" role="group" aria-label="Schéma de l’architecture Blazor WebAssembly">
+                                <div class="browser-boundary">
+                                    <span class="browser-boundary-label">DANS LE NAVIGATEUR</span>
+                                    <div class="architecture-box">
+                                        <h2>Navigateur</h2>
+                                        <p>HTML + CSS + JavaScript<br />Interface affichée</p>
+                                    </div>
+                                    <div class="architecture-box accent-box">
+                                        <h2>Blazor</h2>
+                                        <p>Composants Razor<br />Runtime .NET sur WebAssembly</p>
+                                    </div>
+                                </div>
+                                <span class="architecture-arrow" aria-hidden="true">↔</span>
+                                <div class="architecture-box">
+                                    <h2>API (facultative)</h2>
+                                    <p>Données et services<br />sur un serveur</p>
+                                </div>
+                            </div>
+                            <p class="architecture-note">Le navigateur affiche la page. Les composants Blazor réagissent aux actions. JavaScript peut relier .NET aux fonctions du navigateur. Une API peut fournir des données; elle n’est pas nécessaire pour afficher une interface simple.</p>
+                            break;
+                        case 8:
+                            <ol class="flow-sequence" aria-label="Étapes d’exécution de Blazor WebAssembly">
+                                <li><span>1</span><p>L’utilisateur ouvre l’application dans son navigateur.</p></li>
+                                <li><span>2</span><p>Le navigateur télécharge les fichiers de l’application.</p></li>
+                                <li><span>3</span><p>Le runtime .NET démarre dans WebAssembly.</p></li>
+                                <li><span>4</span><p>Blazor charge l’application et ses composants.</p></li>
+                                <li><span>5</span><p>Les composants affichent l’interface dans la page.</p></li>
+                                <li><span>6</span><p>Une action, comme un clic, met à jour l’interface.</p></li>
+                            </ol>
+                            <p class="architecture-note">Le code de l’interface s’exécute dans le navigateur. Ce n’est pas Blazor Server, où l’interface dépend d’une connexion en direct avec le serveur.</p>
+                            break;
+                        case 9:
+                            <div class="content-grid">
+                                <article class="info-card">
+                                    <h2>1. Composants</h2>
+                                    <p>La page d’accueil affiche ce composant Razor :</p>
+                                    <pre class="code-sample"><code>&lt;PresentationShell /&gt;</code></pre>
+                                </article>
+                                <article class="info-card">
+                                    <h2>2. Navigation et événements</h2>
+                                    <p>Le bouton appelle la méthode qui change de section :</p>
+                                    <pre class="code-sample"><code>@@onclick="GoToNext"
+
+private void GoToNext() =&gt;
+    SelectSection(CurrentIndex + 1);</code></pre>
+                                </article>
+                                <article class="info-card">
+                                    <h2>3. Data Binding</h2>
+                                    <p>La valeur de progression dépend de la section active :</p>
+                                    <pre class="code-sample"><code>aria-valuenow="@@ProgressPercent"
+
+private int ProgressPercent =&gt;
+    (CurrentIndex + 1) * 100 / Sections.Length;</code></pre>
+                                </article>
+                                <article class="info-card">
+                                    <h2>4. JavaScript Interop</h2>
+                                    <p>C# demande au navigateur de passer en plein écran :</p>
+                                    <pre class="code-sample"><code>JS.InvokeVoidAsync(
+    "presentationControls.toggleFullscreen");</code></pre>
+                                    <p>Le clavier utilise aussi JavaScript pour transmettre les flèches à Blazor.</p>
+                                </article>
+                                <article class="info-card wide-card">
+                                    <h2>À nous de tester</h2>
+                                    <p>Utilisons Précédent et Suivant : le numéro et la barre de progression changent. Essayez ensuite les flèches du clavier et le plein écran.</p>
+                                    <div class="demo-showcase">
+                                        <div class="demo-interaction">
+                                            <div class="demo-counter">
+                                                <span>Un clic, une mise à jour : <strong>@DemoCount</strong></span>
+                                                <button class="counter-button" @onclick="IncrementDemoCount" disabled="@(!IsPresenterMode)">Ajouter 1</button>
+                                            </div>
+                                            <div class="visual-diagram demo-diagram" role="img" aria-label="Un clic modifie l’état du composant, puis Blazor met à jour l’interface affichée.">
+                                                <span class="visual-node">Clic</span>
+                                                <span class="visual-arrow" aria-hidden="true">→</span>
+                                                <span class="visual-node accent-node">État mis à jour</span>
+                                                <span class="visual-arrow" aria-hidden="true">→</span>
+                                                <span class="visual-node">Interface actualisée</span>
+                                            </div>
+                                        </div>
+                                        <div class="demo-image-pair" aria-label="Exemple de mise à jour d’une interface Blazor après une recherche">
+                                            <figure class="slide-illustration">
+                                                <img src="images/illustrations/blazor-movie-filter.png" alt="Capture réelle d’une application de films Blazor avant filtrage, avec le champ de recherche et plusieurs résultats." />
+                                                <figcaption>Avant : liste complète</figcaption>
+                                            </figure>
+                                            <figure class="slide-illustration">
+                                                <img src="images/illustrations/blazor-movie-filter-result.png" alt="Capture réelle de la même application Blazor après recherche : seul le film The Road Warrior reste affiché." />
+                                                <figcaption>Après : résultat filtré</figcaption>
+                                            </figure>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                            break;
+                        case 10:
+                            <div class="content-grid">
+                                <article class="info-card">
+                                    <h2>Atouts pour l’IHM</h2>
+                                    <ul>
+                                        <li>Les composants sont réutilisables.</li>
+                                        <li>C# peut servir dans plusieurs parties de l’application.</li>
+                                        <li>Les interactions peuvent être riches.</li>
+                                        <li>L’intégration avec .NET est directe.</li>
+                                        <li>Pour les interactions simples, aucun framework JavaScript n’est obligatoire.</li>
+                                    </ul>
+                                </article>
+                                <article class="info-card">
+                                    <h2>Limites pour l’expérience</h2>
+                                    <ul>
+                                        <li>Le premier téléchargement peut être assez volumineux.</li>
+                                        <li>Le démarrage peut être plus lent qu’une page JavaScript simple.</li>
+                                        <li>Le navigateur impose des limites de ressources et de performances.</li>
+                                        <li>Une intégration particulière peut encore demander du JavaScript.</li>
+                                    </ul>
+                                </article>
+                                <article class="info-card wide-card">
+                                    <p><strong>Impact UX :</strong> optimiser le chargement et montrer rapidement que l’application démarre. Ensuite, garder une interface claire et réactive.</p>
+                                </article>
+                            </div>
+                            break;
+                        case 11:
+                            <div class="content-grid">
+                                <article class="info-card">
+                                    <h2>En résumé</h2>
+                                    <p>Blazor WebAssembly permet de créer une interface web en C#. Le runtime .NET s’exécute dans le navigateur avec WebAssembly.</p>
+                                </article>
+                                <article class="info-card">
+                                    <h2>Bon choix si…</h2>
+                                    <p>L’équipe connaît .NET, veut réutiliser C# et a besoin d’une application web interactive.</p>
+                                </article>
+                                <article class="info-card wide-card">
+                                    <h2>À vérifier avant de choisir</h2>
+                                    <p>Le poids au démarrage, les appareils ciblés et les compétences de l’équipe. Blazor n’est pas la meilleure solution pour chaque projet : une page très simple peut demander moins de choses.</p>
+                                </article>
+                            </div>
+                            break;
+                        case 12:
+                            <div class="content-grid reference-list">
+                                <article class="info-card">
+                                    <h2>Blazor</h2>
+                                    <p><a href="https://learn.microsoft.com/aspnet/core/blazor/?view=aspnetcore-10.0" target="_blank" rel="noopener noreferrer">Microsoft Learn — Documentation Blazor</a></p>
+                                    <p>Présentation des composants, modèles et fonctionnalités Blazor.</p>
+                                </article>
+                                <article class="info-card">
+                                    <h2>.NET</h2>
+                                    <p><a href="https://learn.microsoft.com/dotnet/" target="_blank" rel="noopener noreferrer">Microsoft Learn — Documentation .NET</a></p>
+                                    <p>Guides et documentation de la plateforme .NET.</p>
+                                </article>
+                                <article class="info-card">
+                                    <h2>C#</h2>
+                                    <p><a href="https://learn.microsoft.com/dotnet/csharp/" target="_blank" rel="noopener noreferrer">Microsoft Learn — Documentation C#</a></p>
+                                    <p>Référence du langage et guides pour apprendre C#.</p>
+                                </article>
+                                <article class="info-card">
+                                    <h2>WebAssembly</h2>
+                                    <p><a href="https://developer.mozilla.org/en-US/docs/WebAssembly" target="_blank" rel="noopener noreferrer">MDN — Documentation WebAssembly</a></p>
+                                    <p>Explication du format et de son fonctionnement dans le navigateur.</p>
+                                </article>
+                            </div>
+                            break;
+                    }
+                </div>
+                <div class="panel-bottomline">
+                    <span>BLAZOR WEBASSEMBLY</span>
+                    <span>.NET 10</span>
+                </div>
+            </section>
+
+            <nav class="slide-navigation" aria-label="Navigation entre les sections">
+                <button class="previous-button" @onclick="GoToPrevious" disabled="@(!IsPresenterMode || CurrentIndex == 0)">
+                    <span aria-hidden="true">←</span>
+                    <span>Précédent</span>
+                </button>
+                <span class="slide-count" aria-live="polite">@((CurrentIndex + 1).ToString("00")) <span>/</span> @Sections.Length.ToString("00")</span>
+                <button class="next-button" @onclick="GoToNext" disabled="@(!IsPresenterMode || CurrentIndex == Sections.Length - 1)">
+                    <span>Suivant</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+            </nav>
+        </div>
+
+        <footer class="progress-footer">
+            <span class="progress-label">PROGRESSION</span>
+            <div class="progress-track" role="progressbar"
+                 aria-label="Progression de la présentation"
+                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="@ProgressPercent">
+                <div class="progress-fill" style="width: @(ProgressPercent)%"></div>
+            </div>
+            <span class="progress-count">@((CurrentIndex + 1).ToString("00")) <span>/</span> @Sections.Length.ToString("00")</span>
+        </footer>
+    </main>
+</div>
+
+@code {
+    private static readonly Chapter[] Chapters =
+    [
+        new("Introduction et positionnement", 0),
+        new("Écosystème et fondamentaux", 4),
+        new("Architecture et fonctionnement", 7),
+        new("Mise en pratique et analyse critique", 9),
+        new("Conclusion", 11)
+    ];
+
+    private static readonly Section[] Sections =
+    [
+        new(0, "Introduction à Blazor WebAssembly", "Blazor permet de créer des interfaces web avec C# et .NET.."),
+        new(0, "Cibles applicatives", "Blazor peut viser le navigateur ou servir à construire une interface mobile hybride. Les deux usages ne sont pas identiques."),
+        new(0, "Technologies concurrentes", "Blazor partage le terrain avec plusieurs outils JavaScript. Leurs écosystèmes et leurs façons de travailler diffèrent."),
+        new(0, "Acteurs du marché", "Blazor fait partie de l’écosystème Microsoft .NET, aux côtés de communautés et d’entreprises autour d’autres frameworks."),
+        new(1, "Outils et environnement de développement", "Quelques outils suffisent pour écrire, compiler et tester une application Blazor."),
+        new(1, "C# et .NET 10", "C# est le langage. .NET fournit la plateforme sur laquelle cette application Blazor s’appuie."),
+        new(1, "Les fondamentaux de Blazor", "Les composants, les valeurs, les événements et les routes forment les bases d’une interface Blazor."),
+        new(2, "Architecture générale", "Le navigateur exécute l’interface Blazor WebAssembly. Une API peut compléter l’application."),
+        new(2, "Fonctionnement de Blazor WebAssembly", "Voyons ce qui se passe entre l’ouverture de la page et la réaction à un clic."),
+        new(3, "Exemple concret et démonstration interactive", "Cette présentation est elle-même un exemple : sa navigation, sa progression et son plein écran sont interactifs."),
+        new(3, "Avantages et limites : le point de vue IHM", "Le choix technique influence le chargement, la réactivité et le confort d’utilisation."),
+        new(4, "Synthèse et conclusion", "Blazor WebAssembly est un choix intéressant dans certains contextes, mais il faut le comparer aux besoins du projet."),
+        new(4, "Références bibliographiques", "Pour aller plus loin, voici la documentation officielle et une référence sur WebAssembly.")
+    ];
+
+    private DotNetObjectReference<PresentationShell>? _dotNetReference;
+    private int CurrentIndex { get; set; }
+    private int DemoCount { get; set; }
+    private bool IsPresenterMode => GetMode(Navigation.Uri) != "display";
+    private Section CurrentSection => Sections[CurrentIndex];
+    private Chapter CurrentChapter => Chapters[CurrentSection.ChapterIndex];
+    private int ProgressPercent => (CurrentIndex + 1) * 100 / Sections.Length;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _dotNetReference = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("presentationControls.connect", _dotNetReference, IsPresenterMode, CurrentIndex, DemoCount, Sections.Length);
+        }
+    }
+
+    [JSInvokable]
+    public async Task Navigate(int direction)
+    {
+        if (!IsPresenterMode)
+        {
+            await JS.InvokeVoidAsync("presentationControls.requestNavigation", direction);
+            return;
+        }
+
+        await SelectSection(CurrentIndex + direction);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public Task SetPresentationState(int index, int demoCount) => InvokeAsync(() =>
+    {
+        var nextIndex = Math.Clamp(index, 0, Sections.Length - 1);
+        var nextDemoCount = Math.Max(0, demoCount);
+        if (CurrentIndex != nextIndex || DemoCount != nextDemoCount)
+        {
+            CurrentIndex = nextIndex;
+            DemoCount = nextDemoCount;
+            StateHasChanged();
+        }
+    });
+
+    private async Task SelectChapter(int index)
+    {
+        await SelectSection(Chapters[index].StartIndex);
+    }
+
+    private async Task SelectSection(int index)
+    {
+        if (!IsPresenterMode)
+        {
+            return;
+        }
+
+        var nextIndex = Math.Clamp(index, 0, Sections.Length - 1);
+        if (CurrentIndex == nextIndex)
+        {
+            return;
+        }
+
+        CurrentIndex = nextIndex;
+        await JS.InvokeVoidAsync("presentationControls.publishSlide", CurrentIndex);
+    }
+
+    private Task GoToPrevious() => SelectSection(CurrentIndex - 1);
+
+    private Task GoToNext() => SelectSection(CurrentIndex + 1);
+
+    private async Task IncrementDemoCount()
+    {
+        if (!IsPresenterMode)
+        {
+            return;
+        }
+
+        DemoCount++;
+        await JS.InvokeVoidAsync("presentationControls.publishCounter", DemoCount);
+    }
+
+    private Task ToggleFullscreen() => JS.InvokeVoidAsync("presentationControls.toggleFullscreen").AsTask();
+
+    private static string GetMode(string uri)
+    {
+        var query = new Uri(uri).Query.TrimStart('?');
+        foreach (var parameter in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var pair = parameter.Split('=', 2);
+            if (Uri.UnescapeDataString(pair[0].Replace('+', ' ')).Equals("mode", StringComparison.OrdinalIgnoreCase))
+            {
+                return pair.Length == 2 ? Uri.UnescapeDataString(pair[1].Replace('+', ' ')) : string.Empty;
+            }
+        }
+
+        return "presenter";
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await JS.InvokeVoidAsync("presentationControls.disconnect");
+        _dotNetReference?.Dispose();
+    }
+
+    private sealed record Chapter(string Title, int StartIndex);
+
+    private sealed record Section(int ChapterIndex, string Title, string Introduction);
+}
